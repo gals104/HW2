@@ -6,6 +6,10 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
 
+//libraries added
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
     public static final String VOC_FILE_SUFFIX = ".voc";
@@ -173,7 +177,29 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+        //write the voc_file according to template
+        File vocFile = new File(fileName + VOC_FILE_SUFFIX); //the name of the file
+        BufferedWriter vocWriter = new BufferedWriter(new FileWriter(vocFile)); //open the write stream
+        vocWriter.write( mVocabulary.length +" " +"words");//write first line of the file: [voc_count] words
+        vocWriter.newLine(); //go 1 line down
+        for (int i = 0; i < mVocabulary.length; i++) {
+            vocWriter.write( i+ ","+ mVocabulary[i]); //write line: [word_index],[word]
+            vocWriter.newLine(); //go 1 line down
+        }
+        vocWriter.close(); //close the write stream
+
+        //write the voc_file according to template
+        File countsFile = new File(fileName + COUNTS_FILE_SUFFIX); //the name of the file
+        BufferedWriter countsWriter = new BufferedWriter(new FileWriter(countsFile)); //open the write stream
+        for (int i = 0; i < mBigramCounts.length; i++) {
+            for (int j = 0; j < mBigramCounts[i].length; j++){
+                if (mBigramCounts[i][j] > 0){
+                    countsWriter.write( i+ ","+ j+ ":"+ mBigramCounts[i][j]); //write line: i,j:[pair_counts]
+                    countsWriter.newLine(); //go 1 line down
+                }
+            }
+        }
+        countsWriter.close(); //close the write stream
     }
 
     /*
