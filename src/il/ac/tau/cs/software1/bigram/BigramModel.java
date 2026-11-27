@@ -250,8 +250,27 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence.trim().isEmpty()) {
+            // if the sentance is "" so its legal
+            return true;
+        }
+        String[] words = sentence.trim().split("\\s+"); //split the words from the sentence into an array
+        int words_len = words.length; //the length of the words array
+        //first we check if the special cases
+        if (words_len == 1) {
+            //in case there is only 1 word, we need to check if its in the voc (and thats the answer)
+            return (getWordIndex(words[0]) != ELEMENT_NOT_FOUND);
+        }
+
+        //for each pair check if the pair exsist in mBigramCounts
+        for(int i = 0; i < words_len -1; i++) {
+            if (getBigramCount(words[i], words[i+1]) == 0) {
+                /* the func getBigramCount returns 0 if: the count for the bigram <word1, word2> is 0,
+                or one of the words does not exist in the vocabulary */
+                return false; //sentance is not legal
+            }
+        }
+        return true; //it's not false, so... the answer is true
     }
 
     ///////////////////////////////////////////////////////////////////////////
