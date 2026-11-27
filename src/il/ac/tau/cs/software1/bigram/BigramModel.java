@@ -1,5 +1,8 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -79,8 +82,44 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        //set the initial var
+        String[] vocabulary = new String[MAX_VOCABULARY_SIZE];// the list of the different words
+        int voc_count = 0; //count the current size of different words
+        //open the reading stream with buffle reader
+        BufferedReader reader = new BufferedReader(new FileReader(new File(fileName)));
+        String line;// the reader will read line after line
+        
+        //search for different words until read all the file or fill the array
+        while ((voc_count < MAX_VOCABULARY_SIZE) && ((line = reader.readLine()) != null)) {
+            String[] line_tokens = line.trim().split("\\s+"); //split the tokens in the line into an array
+            for (String token : line_tokens) {
+                if (voc_count < MAX_VOCABULARY_SIZE) {
+                    String word = normalizeWord(token); //find the form for the current word
+                    boolean is_word_legal = word != null; //token is illigal word => normalizeWord(token) = none
+                    if (is_word_legal) { 
+                        /* if the word is not in vocabulary (findIndex returns ELEMENT_NOT_FOUND),
+                        so add the word to the vocabulary array */
+                        if (findIndex(vocabulary, word) == ELEMENT_NOT_FOUND) {
+                            vocabulary[voc_count] = word; //add the word
+                            voc_count += 1; // increase the cocabulary counter by 1
+                        }
+                    }
+                }
+            }
+        }
+        // close the reading stream
+        reader.close();
+
+        /*If the file has fewer different words, the length of the returned array is
+        exactly the number of different words (no empty cells at the end). */
+        if (voc_count < MAX_VOCABULARY_SIZE) {
+            String[] temp_vocabulary = new String[voc_count];
+            for (int i = 0; i < voc_count; i++ ) {
+                temp_vocabulary[i] = vocabulary[i];
+            }
+            vocabulary = temp_vocabulary;
+        }
+        return vocabulary; //return the array
     }
 
     /*
