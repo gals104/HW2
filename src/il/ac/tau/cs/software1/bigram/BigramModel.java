@@ -127,8 +127,45 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        //set the initial var
+        int voc_len = vocabulary.length; // the length of the vocabulary array
+        int[][] counts = new int[voc_len][voc_len];// the 2-dim of the words_pairs count (initial val is 0)
+        //open the reading stream with buffle reader
+        BufferedReader reader = new BufferedReader(new FileReader(new File(fileName)));
+        String line;// the reader will read line after line
+        
+        //read the file line after line, and look for pairs
+        while ((line = reader.readLine()) != null) {
+            //sets the initial var for the curr line
+            String[] line_tokens = line.trim().split("\\s+"); //split the tokens in the line into an array
+            String curr_word; //represent the current word in order
+            String prev_word; //represent the word before the current word
+            int curr_index; //represent the index of the current word in vocabulary array
+            int prev_index; //represent the index of the prev word in vocabulary array
+            
+            //check for each token in the line except the last one
+            curr_word = null; //before the loop, the form for word in "-1" place
+            curr_index = ELEMENT_NOT_FOUND; //before the loop' the index for word in "-1" place
+            for (String token: line_tokens) {
+                prev_word = curr_word; //the form of the prev word
+                curr_word = normalizeWord(token); //find the form for the current word
+
+                /* if both words legal and both in the vocabulary, incease thier pair by 1*/
+                prev_index = curr_index; //the index of the prev word
+                if (curr_word != null) {
+                    curr_index = findIndex(vocabulary, curr_word); //find the index of current word
+                }
+                else {curr_index = ELEMENT_NOT_FOUND;}
+
+                if ((curr_index != ELEMENT_NOT_FOUND) && (prev_index != ELEMENT_NOT_FOUND)) {
+                    counts[prev_index][curr_index] += 1; //increase the counter pf this pair by 1
+                }
+            }
+        }
+
+        // close the reading stream
+        reader.close();
+        return counts;
     }
 
     /*
