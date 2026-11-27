@@ -206,7 +206,41 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        //load the voc list from the voc file
+        File vocFile = new File(fileName + VOC_FILE_SUFFIX); //the name of the file
+        BufferedReader vocReader = new BufferedReader(new FileReader(vocFile)); //open the reading srteam
+        String line = vocReader.readLine(); //read first line from the file: [voc_count] words
+        String[] split_line = line.trim().split("\\s+"); //split the words from the line into an array
+        int size_of_voc = Integer.parseInt(split_line[0]); //the amounts of voc in file
+        mVocabulary = new String[size_of_voc]; //a new array in size of voc
+        //load each line, and line is: [word_index],word
+        while ((line = vocReader.readLine()) != null) {
+            if (line.trim().isEmpty()) {
+            //in case that the line is empty
+                continue;
+            }
+            split_line = line.trim().split(",", 2); //split the word from it's index into an array
+            mVocabulary[Integer.parseInt(split_line[0])] = split_line[1]; //load the word
+        }
+        vocReader.close(); //close the stream
+
+        //load the counts list from the counts file
+        File countsFile = new File(fileName + COUNTS_FILE_SUFFIX); //the name of the file
+        BufferedReader countsReader = new BufferedReader(new FileReader(countsFile)); //open the reading srteam
+        mBigramCounts = new int[size_of_voc][size_of_voc]; //a new squared 2-dim array in the size of voc
+        //load each line, and line is: [first_word_index],[second_word_index]:[counts_of_pair]
+        while ((line = countsReader.readLine()) != null) {
+            if (line.trim().isEmpty()) {
+            //in case that the line is empty
+                continue;
+            }
+            split_line = line.trim().split(":"); //split the indexse from the counts into an array
+            String[] split_index = (split_line[0]).trim().split(","); //split the 2 indexses
+            int i = Integer.parseInt(split_index[0]);
+            int j = Integer.parseInt(split_index[1]);
+            mBigramCounts[i][j] = Integer.parseInt(split_line[1]); //load the pair
+        }
+        countsReader.close(); //close the stream
     }
 
     /*
